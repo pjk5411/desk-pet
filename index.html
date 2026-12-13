@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5" />
+<title>로희랑 아빠의 멀티 데스크펫 🐾</title>
+<meta name="description" content="띠노·별이·포포·몽이&삐약과 함께 노는 말랑말랑 데스크펫. 할 일, 타이머, 말풍선 대사까지 한 화면에." />
+<meta name="theme-color" content="#ffe6d5" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="데스크펫" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="assets/icons/favicon.png" sizes="64x64" />
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=14" />
+</head>
+<body>
+<div id="app" data-theme="room">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-paw">🐾</span>
+      <span class="brand-text">로희랑 아빠의<em>데스크펫</em></span>
+    </div>
+
+    <nav class="petbar" id="petbar" aria-label="펫 고르기"></nav>
+
+    <div class="topbar-tools">
+      <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="소리 켜기/끄기" title="소리">
+        <span class="ico-on">🔊</span><span class="ico-off">🔇</span>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="배경 테마 바꾸기" aria-expanded="false" title="배경 테마">
+        🎨
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- ===== 배경 장면 ===== -->
+    <div class="scene" aria-hidden="true">
+      <!-- 1. 포근한 내 방 -->
+      <div class="layer layer-room">
+        <div class="rm-wall"></div>
+        <div class="rm-pattern"></div>
+        <div class="rm-garland"></div>
+        <div class="rm-window">
+          <span class="rm-rod"></span>
+          <div class="rm-glass">
+            <div class="rm-outside">
+              <span class="rm-sun"></span>
+              <span class="rm-cloud c1"></span>
+              <span class="rm-cloud c2"></span>
+              <span class="rm-hill h1"></span>
+              <span class="rm-hill h2"></span>
+            </div>
+            <span class="rm-frame-x"></span>
+            <span class="rm-frame-y"></span>
+          </div>
+          <span class="rm-sill"></span>
+          <span class="rm-curtain left"></span>
+          <span class="rm-curtain right"></span>
+        </div>
+        <div class="rm-shelf">
+          <span class="bk b1"></span><span class="bk b2"></span><span class="bk b3"></span><span class="bk b4"></span>
+          <span class="plant">
+            <span class="leaf l1"></span><span class="leaf l2"></span><span class="leaf l3"></span>
+            <span class="pot"></span>
+          </span>
+        </div>
+        <div class="rm-lamp"><span class="cord"></span><span class="shade"></span><span class="glow"></span></div>
+        <div class="rm-poster"><span class="star">★</span><span class="ring"></span></div>
+        <div class="rm-baseboard"></div>
+        <div class="rm-floor"></div>
+        <div class="rm-lightpool"></div>
+        <div class="rm-rug"></div>
+        <div class="rm-toy"><span class="block b1"></span><span class="block b2"></span><span class="ball"></span></div>
+      </div>
+
+      <!-- 2. 초원 놀이터 -->
+      <div class="layer layer-meadow">
+        <div class="md-sky"></div>
+        <div class="md-sun"><span class="ray r1"></span><span class="ray r2"></span><span class="ray r3"></span><span class="ray r4"></span></div>
+        <span class="md-cloud c1"></span>
+        <span class="md-cloud c2"></span>
+        <span class="md-cloud c3"></span>
+        <div class="md-tree"></div>
+        <div class="md-bush b1"></div>
+        <div class="md-bush b2"></div>
+        <div class="md-hill far"></div>
+        <div class="md-hill mid"></div>
+        <div class="md-hill near"></div>
+        <div class="md-fence"></div>
+        <div class="md-grass"></div>
+        <div class="md-flowers"></div>
+        <span class="md-fly f1">🦋</span>
+        <span class="md-fly f2">🐝</span>
+      </div>
+
+      <!-- 3. 별빛 밤하늘 -->
+      <div class="layer layer-night">
+        <div class="nt-sky"></div>
+        <div class="nt-stars" id="ntStars"></div>
+        <div class="nt-moon"><span class="crater c1"></span><span class="crater c2"></span><span class="crater c3"></span></div>
+        <span class="nt-shoot"></span>
+        <div class="nt-hill far"></div>
+        <div class="nt-hill near"></div>
+        <div class="nt-ground"></div>
+        <div class="nt-fireflies" id="ntFlies"></div>
+      </div>
+
+      <div class="vignette"></div>
+    </div>
+
+    <!-- ===== 친밀도 ===== -->
+    <div class="affection" id="affection" title="친밀도">
+      <span class="aff-heart">💗</span>
+      <span class="aff-bar"><span class="aff-fill" id="affFill"></span></span>
+      <span class="aff-label" id="affLabel">새싹 친구</span>
+    </div>
+
+    <!-- ===== 펫 무대 ===== -->
+    <div class="pet-layer" id="petLayer">
+      <div class="pet" id="pet" role="button" tabindex="0" aria-label="펫을 쓰다듬어 주세요">
+        <div class="bubble" id="bubble" aria-live="polite"><span id="bubbleText"></span></div>
+        <div class="peta-wrap">
+          <img class="peta" id="petImg" alt="" draggable="false" />
+          <div class="pet-shadow"></div>
+        </div>
+        <div class="fx" id="fx"></div>
+      </div>
+      <p class="pet-name-tip" id="petNameTip">띠노</p>
+    </div>
+
+    <!-- ===== 놀이 버튼 ===== -->
+    <div class="playbar" id="playbar">
+      <button class="play-btn snack" id="snackBtn" type="button"><span class="emo">🍪</span><span>간식</span></button>
+      <button class="play-btn ball" id="ballBtn" type="button"><span class="emo">🎾</span><span>공놀이</span></button>
+      <button class="play-btn pet-hint" id="hintBtn" type="button"><span class="emo">🤚</span><span>쓰다듬기</span></button>
+    </div>
+
+    <div class="stage-items" id="stageItems" aria-hidden="true"></div>
+  </main>
+
+  <!-- ===== 도구 서랍 ===== -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-tabs" role="tablist" aria-label="도구">
+        <button class="dtab active" data-tab="todo" role="tab" aria-selected="true" type="button"><span class="emo">✅</span>할 일</button>
+        <button class="dtab" data-tab="timer" role="tab" aria-selected="false" type="button"><span class="emo">⏱️</span>타이머</button>
+        <button class="dtab" data-tab="talk" role="tab" aria-selected="false" type="button"><span class="emo">💬</span>대사</button>
+      </div>
+      <button class="drawer-close" id="drawerClose" type="button" aria-label="서랍 닫기">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- 할 일 -->
+      <section class="panel active" id="panel-todo" role="tabpanel">
+        <div class="todo-progress">
+          <span id="todoCount">0 / 0</span>
+          <span class="tp-bar"><span class="tp-fill" id="todoFill"></span></span>
+        </div>
+        <form class="todo-add" id="todoForm" autocomplete="off">
+          <input id="todoInput" type="text" maxlength="60" placeholder="오늘 할 일을 적어 봐요 (예: 양치 3분)" aria-label="할 일 입력" />
+          <button type="submit" class="add-btn">추가</button>
+        </form>
+        <ul class="todo-list" id="todoList"></ul>
+        <p class="empty-note" id="todoEmpty">아직 할 일이 없어요. 로희랑 약속을 하나 적어 볼까요? ✏️</p>
+      </section>
+
+      <!-- 타이머 -->
+      <section class="panel" id="panel-timer" role="tabpanel">
+        <div class="timer-wrap">
+          <div class="timer-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="timer-time" id="timerTime">03:00</div>
+            <div class="timer-name" id="timerName">양치 3분</div>
+          </div>
+          <div class="timer-presets" id="timerPresets">
+            <button class="preset active" data-sec="180" type="button">🦷 양치 3분</button>
+            <button class="preset" data-sec="600" type="button">🧺 정리 10분</button>
+            <button class="preset" data-sec="1500" type="button">📚 집중 25분</button>
+          </div>
+          <div class="timer-controls">
+            <button class="ctl primary" id="timerStart" type="button">시작</button>
+            <button class="ctl" id="timerReset" type="button">리셋</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 대사 -->
+      <section class="panel" id="panel-talk" role="tabpanel">
+        <p class="panel-note">여기에 적은 말은 펫이 가끔 랜덤으로 말해요.</p>
+        <form class="talk-add" id="talkForm" autocomplete="off">
+          <input id="talkInput" type="text" maxlength="50" placeholder="예: 로희야 사랑해 💕" aria-label="대사 입력" />
+          <button type="submit" class="add-btn">등록</button>
+        </form>
+        <ul class="talk-list" id="talkList"></ul>
+        <p class="empty-note" id="talkEmpty">등록한 대사가 없어요. 펫에게 들려줄 말을 적어 보세요!</p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ===== 하단 탭 ===== -->
+  <nav class="tabbar" id="tabbar" aria-label="도구 열기">
+    <button class="tab" data-tab="todo" type="button"><span class="emo">✅</span><span>할 일</span></button>
+    <button class="tab" data-tab="timer" type="button"><span class="emo">⏱️</span><span>타이머</span></button>
+    <button class="tab" data-tab="talk" type="button"><span class="emo">💬</span><span>대사</span></button>
+    <button class="tab" id="affTab" type="button"><span class="emo">💗</span><span>친밀도</span></button>
+  </nav>
+
+  <!-- ===== 테마 시트 ===== -->
+  <div class="theme-sheet" id="themeSheet" aria-hidden="true">
+    <div class="theme-card">
+      <p class="theme-title">배경을 골라요</p>
+      <div class="theme-options" id="themeOptions">
+        <button class="theme-opt" data-theme="room" type="button">
+          <span class="swatch sw-room"></span><span>포근한 내 방</span>
+        </button>
+        <button class="theme-opt" data-theme="meadow" type="button">
+          <span class="swatch sw-meadow"></span><span>초원 놀이터</span>
+        </button>
+        <button class="theme-opt" data-theme="night" type="button">
+          <span class="swatch sw-night"></span><span>별빛 밤하늘</span>
+        </button>
+      </div>
+      <button class="install-btn" id="installBtn" type="button" style="display:none">📲 홈 화면에 추가</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="boot" id="boot"><span class="boot-paw">🐾</span><span>친구들을 부르는 중…</span></div>
+</div>
+
+<script src="app.js?v=6"></script>
+</body>
+</html>

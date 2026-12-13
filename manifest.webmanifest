@@ -1,0 +1,49 @@
+{
+  "name": "로희랑 아빠의 멀티 데스크펫",
+  "short_name": "데스크펫",
+  "description": "띠노·별이·포포·몽이&삐약 네 친구와 노는 말랑말랑 데스크펫. 쓰다듬기, 간식, 공놀이, 할 일, 타이머까지 한 화면에.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
+  "orientation": "any",
+  "background_color": "#ffeede",
+  "theme_color": "#ffe6d5",
+  "categories": [
+    "entertainment",
+    "education",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/favicon.png",
+      "sizes": "64x64",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
