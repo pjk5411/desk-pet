@@ -366,7 +366,7 @@
   function petThePet() {
     const p = currentPet();
     Sound.pet();
-    setMode('happy', 1250);
+    setMode('happy', 1800);
     hearts(7);
     addAffection(2);
     speak(pick(p.lines.pet), 2400);
