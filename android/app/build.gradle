@@ -14,11 +14,23 @@ android {
         versionName '1.0'
     }
 
+    // 모든 빌드가 같은 키로 서명된다 → 새 APK를 덮어 설치할 수 있다.
+    signingConfigs {
+        deskpet {
+            storeFile rootProject.file('keystore/deskpet.p12')
+            storeType 'PKCS12'
+            storePassword 'roheedeskpet'
+            keyAlias 'deskpet'
+            keyPassword 'roheedeskpet'
+        }
+    }
+
     buildTypes {
         debug {
-            applicationIdSuffix ''
+            signingConfig signingConfigs.deskpet
         }
         release {
+            signingConfig signingConfigs.deskpet
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
