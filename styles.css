@@ -572,6 +572,9 @@ input{ border:0; outline:0; background:none; }
 .pet.happy .peta{ animation: happyHop .5s var(--ease) 2; }
 .pet.eating .peta{ animation: nom .36s ease-in-out 4; }
 .pet.sleeping .peta{ animation: breathe 3.4s ease-in-out infinite; }
+.pet.dragging .peta{ animation: none; }
+.pet.dragging .pet-shadow{ opacity: .16; transform: translateX(-50%) scale(.58); }
+.pet.dragging{ cursor: grabbing; touch-action: none; }
 .pet-shadow{
   position:absolute; left:50%; bottom: calc(var(--pet) * 0.092 - 8px);
   width: 62%; height: 14px; transform: translateX(-50%);

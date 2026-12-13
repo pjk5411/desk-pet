@@ -160,6 +160,10 @@
     lastT: 0,
     renderedX: null,
     renderedFacing: null,
+    renderedLift: null,
+    lift: 0,
+    dragging: false,
+    lastInteract: Date.now(),
     fetching: null,   // 'snack' | 'ball'
     itemEl: null
   };
@@ -177,9 +181,11 @@
       petEl.style.transform = `translate3d(${engine.x.toFixed(2)}px,0,0)`;
       engine.renderedX = engine.x;
     }
-    if (force || engine.renderedFacing !== engine.facing) {
-      petWrap.style.transform = engine.facing < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+    if (force || engine.renderedFacing !== engine.facing || engine.renderedLift !== engine.lift) {
+      const flip = engine.facing < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+      petWrap.style.transform = `translateY(${engine.lift.toFixed(1)}px) ${flip}`;
       engine.renderedFacing = engine.facing;
+      engine.renderedLift = engine.lift;
     }
   }
 
@@ -189,7 +195,10 @@
     const p = currentPet();
     let pose = 'idle';
     if (engine.mode === 'happy') pose = 'jump';
-    else if (engine.mode === 'rest' || engine.mode === 'sleep') pose = 'rest';
+    else if (engine.mode === 'drag') pose = 'drag';
+    else if (engine.mode === 'eat') pose = 'eat';
+    else if (engine.mode === 'sleep') pose = 'sleep';
+    else if (engine.mode === 'rest') pose = 'rest';
     if (pose !== engine.pose) {
       engine.pose = pose;
       petImg.src = `assets/pets/${p.id}-${pose}.png`;
@@ -197,6 +206,7 @@
     petEl.classList.toggle('walking', engine.mode === 'walk' || engine.mode === 'fetch');
     petEl.classList.toggle('happy', engine.mode === 'happy');
     petEl.classList.toggle('eating', engine.mode === 'eat');
+    petEl.classList.toggle('dragging', engine.mode === 'drag');
     petEl.classList.toggle('sleeping', engine.mode === 'rest' || engine.mode === 'sleep');
   }
 
@@ -240,8 +250,15 @@
   }
 
   function behave() {
+    if (engine.dragging) { scheduleThink(700); return; }
     if (busy()) { scheduleThink(1600); return; }
     const p = currentPet();
+    // 한참 가만히 두면 옆으로 누워 쿨쿨
+    if (Date.now() - engine.lastInteract > 42000 && engine.mode !== 'sleep') {
+      setMode('sleep', rnd(9000, 16000));
+      scheduleThink(rnd(10000, 17000));
+      return;
+    }
     const r = Math.random();
     if (r < .58) {
       const target = Math.random() < .5
@@ -262,7 +279,7 @@
   }
 
   function chat() {
-    if (!busy() && engine.mode !== 'rest' && !bubble.classList.contains('show')) {
+    if (!engine.dragging && !busy() && engine.mode !== 'rest' && engine.mode !== 'sleep' && !bubble.classList.contains('show')) {
       speak(pickTalk(), 2800);
     }
     chatTimer = setTimeout(chat, rnd(22000, 38000));
@@ -365,6 +382,7 @@
   /* ---- 상호작용 ---- */
   function petThePet() {
     const p = currentPet();
+    engine.lastInteract = Date.now();
     Sound.pet();
     setMode('happy', 1800);
     hearts(7);
@@ -385,6 +403,7 @@
 
   function giveSnack() {
     if (busy()) { toast('펫이 지금 놀고 있어요 :)'); return; }
+    engine.lastInteract = Date.now();
     const px = clamp(rnd(petSize() * .2, walkRange()), 0, walkRange());
     const el = spawnSnack(px);
     engine.itemEl = el;
@@ -401,6 +420,7 @@
 
   function throwBall() {
     if (busy()) { toast('펫이 지금 놀고 있어요 :)'); return; }
+    engine.lastInteract = Date.now();
     const startX = clamp(engine.x + petSize() * .5 - 17, 0, stage.clientWidth - 34);
     const target = clamp(rnd(0, walkRange()), 0, walkRange());
     const el = document.createElement('div');
@@ -427,7 +447,8 @@
     engine.fetching = null;
     if (engine.itemEl && engine.itemEl.parentNode) engine.itemEl.remove();
     engine.itemEl = null;
-    setMode('eat', 1300);
+    engine.lastInteract = Date.now();
+    setMode('eat', 2800);
     if (kind === 'ball') { Sound.catchBall(); hearts(4); addAffection(4); speak(pick(p.lines.ball), 2400); }
     else { Sound.snack(); hearts(5); addAffection(6); speak(pick(p.lines.snack), 2400); }
     scheduleThink(2400);
@@ -874,10 +895,58 @@
      연결
      --------------------------------------------------------- */
   function bindStage() {
+    let lastDragEnd = 0;
+    let dragCtx = null;
+
     petEl.addEventListener('click', (e) => {
       e.preventDefault();
+      if (Date.now() - lastDragEnd < 320) return;
       petThePet();
     });
+
+    /* ---- 손가락으로 집어서 끌기 (drag 포즈) ---- */
+    petEl.addEventListener('pointerdown', (e) => {
+      if (e.button && e.button !== 0) return;
+      dragCtx = { id: e.pointerId, x0: e.clientX, y0: e.clientY, startX: engine.x, moved: false };
+      try { petEl.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+    });
+
+    petEl.addEventListener('pointermove', (e) => {
+      if (!dragCtx || dragCtx.id !== e.pointerId) return;
+      const dx = e.clientX - dragCtx.x0;
+      const dy = e.clientY - dragCtx.y0;
+      if (!dragCtx.moved && Math.hypot(dx, dy) > 6) {
+        dragCtx.moved = true;
+        engine.dragging = true;
+        engine.lastInteract = Date.now();
+        clearTimeout(thinkTimer);
+        setMode('drag');
+      }
+      if (dragCtx.moved) {
+        e.preventDefault();
+        placePet(dragCtx.startX + dx);
+        engine.lift = clamp(dy * 0.55, -90, 34);
+        render();
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!dragCtx) return;
+      const moved = dragCtx.moved;
+      dragCtx = null;
+      if (!moved) return;
+      engine.dragging = false;
+      engine.lift = 0;
+      lastDragEnd = Date.now();
+      setMode('idle');
+      render(true);
+      Sound.tap();
+      hearts(3);
+      speak(pick(['어이쿠~ 착륙!', '나 잡아 봐라~', '높이 올라갔네!', '살짝 매달렸어~']), 2200);
+      scheduleThink(rnd(1000, 2000));
+    };
+    petEl.addEventListener('pointerup', endDrag);
+    petEl.addEventListener('pointercancel', endDrag);
     petEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); petThePet(); }
     });
@@ -941,7 +1010,7 @@
      --------------------------------------------------------- */
   function preload() {
     const urls = [];
-    PETS.forEach((p) => ['idle', 'jump', 'rest'].forEach((pose) => urls.push(`assets/pets/${p.id}-${pose}.png`)));
+    PETS.forEach((p) => ['idle', 'jump', 'rest', 'sleep', 'drag', 'eat'].forEach((pose) => urls.push(`assets/pets/${p.id}-${pose}.png`)));
     let left = urls.length;
     return new Promise((resolve) => {
       const done = () => { if (--left <= 0) resolve(); };

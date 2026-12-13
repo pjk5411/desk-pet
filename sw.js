@@ -1,14 +1,18 @@
 /* 로희랑 아빠의 멀티 데스크펫 — 서비스 워커
    같은 출처 파일은 캐시 우선, 문서는 네트워크 우선(실패 시 캐시). */
-const VERSION = 'deskpet-v1.0.3';
+const VERSION = 'deskpet-v1.1.0';
 const CORE = [
   './', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-512.png', 'assets/icons/apple-touch-icon.png', 'assets/icons/favicon.png',
   'assets/pets/dino-idle.png', 'assets/pets/dino-jump.png', 'assets/pets/dino-rest.png',
+  'assets/pets/dino-sleep.png', 'assets/pets/dino-drag.png', 'assets/pets/dino-eat.png',
   'assets/pets/cat-idle.png', 'assets/pets/cat-jump.png', 'assets/pets/cat-rest.png',
+  'assets/pets/cat-sleep.png', 'assets/pets/cat-drag.png', 'assets/pets/cat-eat.png',
   'assets/pets/redpanda-idle.png', 'assets/pets/redpanda-jump.png', 'assets/pets/redpanda-rest.png',
-  'assets/pets/bunny-idle.png', 'assets/pets/bunny-jump.png', 'assets/pets/bunny-rest.png'
+  'assets/pets/redpanda-sleep.png', 'assets/pets/redpanda-drag.png', 'assets/pets/redpanda-eat.png',
+  'assets/pets/bunny-idle.png', 'assets/pets/bunny-jump.png', 'assets/pets/bunny-rest.png',
+  'assets/pets/bunny-sleep.png', 'assets/pets/bunny-drag.png', 'assets/pets/bunny-eat.png'
 ];
 
 self.addEventListener('install', (event) => {
