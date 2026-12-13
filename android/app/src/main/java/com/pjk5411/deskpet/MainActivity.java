@@ -22,7 +22,9 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends Activity {
 
@@ -41,6 +43,8 @@ public class MainActivity extends Activity {
     private LinearLayout phraseList;
     private EditText phraseInput;
     private LinearLayout sizeRow;
+    private final Map<String, Switch> switches = new HashMap<>();
+    private boolean syncing = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,11 +119,13 @@ public class MainActivity extends Activity {
             final Switch sw = new Switch(this);
             sw.setChecked(Prefs.isEnabled(this, pet[0]));
             sw.setOnCheckedChangeListener((btn, checked) -> {
+                if (syncing) return;
                 Prefs.setEnabled(MainActivity.this, pet[0], checked);
                 pushRefresh();
                 refreshState();
             });
             row.addView(sw);
+            switches.put(pet[0], sw);
             choose.addView(row);
         }
 
@@ -335,6 +341,13 @@ public class MainActivity extends Activity {
         boolean overlay = Settings.canDrawOverlays(this);
         boolean noti = hasNotiPermission();
         boolean running = Prefs.isRunning(this);
+
+        syncing = true;
+        for (Map.Entry<String, Switch> e : switches.entrySet()) {
+            boolean on = Prefs.isEnabled(this, e.getKey());
+            if (e.getValue().isChecked() != on) e.getValue().setChecked(on);
+        }
+        syncing = false;
 
         if (permOverlayState != null) {
             permOverlayState.setText(overlay ? "다른 앱 위에 표시: 허용됨 ✅" : "다른 앱 위에 표시: 아직 허용 안 됨 ⚠️");

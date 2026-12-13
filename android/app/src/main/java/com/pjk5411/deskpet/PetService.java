@@ -350,6 +350,7 @@ public class PetService extends Service {
             float downRawX, downRawY;
             int downLpX, downLpY;
             boolean drag;
+            boolean longFired;
             Runnable longPress;
 
             @Override
@@ -361,9 +362,11 @@ public class PetService extends Service {
                         downLpX = p.lp.x;
                         downLpY = p.lp.y;
                         drag = false;
+                        longFired = false;
                         p.lastInteract = SystemClock.uptimeMillis();
                         longPress = () -> {
                             if (!drag) {
+                                longFired = true;
                                 p.lastTap = 0;
                                 if (p.singleTap != null) h.removeCallbacks(p.singleTap);
                                 showMenu(p);
@@ -405,7 +408,7 @@ public class PetService extends Service {
                         p.dragging = false;
                         if (wasDrag) {
                             land(p);
-                        } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                        } else if (e.getActionMasked() == MotionEvent.ACTION_UP && !longFired) {
                             onTap(p);
                         }
                         return true;
@@ -643,7 +646,7 @@ public class PetService extends Service {
                     step(p, now, dt);
                 } catch (Exception ignored) { }
             }
-            h.postDelayed(this, 16);
+            h.postDelayed(this, 20);
         }
     };
 
