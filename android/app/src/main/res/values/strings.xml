@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">로희랑 아빠의 데스크펫</string>
+    <string name="noti_channel">데스크펫</string>
+    <string name="noti_title">🐾 데스크펫이 놀고 있어요</string>
+    <string name="noti_stop">펫 쉬게 하기</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cream">#FFF7F0</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#3A2E2A</color>
+    <color name="sub">#8A7A72</color>
+    <color name="pink">#FF9EC4</color>
+    <color name="mint">#8FE0B0</color>
+    <color name="ic_bg">#D8F3E6</color>
+</resources>
